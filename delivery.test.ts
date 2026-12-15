@@ -10,5 +10,8 @@ test('Delivery costs 600 cents below $50 and is free from $50', () => {
 })
 
 test('Delivery still costs 600 cents when discounts reduce the subtotal to zero', () => {
-  assert.equal(deliveryFee(0), 600)
+  const subtotal = 5000
+  const discount = 5000
+  assert.equal(deliveryFee(subtotal - discount), 600)
+  assert.equal(deliveryFee(subtotal - 1), 600)
 })
