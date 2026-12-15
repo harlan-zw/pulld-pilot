@@ -1,0 +1,54 @@
+name: Pulld Review
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+  statuses: read
+  id-token: write
+
+concurrency:
+  group: pulld-app-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pulld:
+    if: >-
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    environment: pulld-review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # The protected job never checks out or executes the pull request.
+      - name: Verify the current pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RELAY: ${{ vars.PULLD_RELAY_URL }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          test -n "$RELAY"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" |
+            jq -e --arg head "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .state == "open" and (.draft | not) and .base.ref == "main"
+              and .head.repo.full_name == $repo and .head.sha == $head
+            ' >/dev/null
+      - name: Review the diff as Pulld Review
+        uses: harlan-zw/pulld@v0
+        with:
+          relay-url: ${{ vars.PULLD_RELAY_URL }}
+          trust-tier: untrusted
+          allowed-outputs: post_review
+          skip-snapshot: 'true'
+          app-id: '6231780'
+          app-private-key: ${{ secrets.PULLD_REVIEW_APP_PRIVATE_KEY }}
+          ai-policy-url: ${{ vars.PULLD_AI_POLICY_URL }}
+          license-key: ${{ secrets.PULLD_LICENSE_KEY }}
