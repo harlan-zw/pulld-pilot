@@ -1,0 +1,44 @@
+name: Pulld
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: pulld-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+  checks: read
+  statuses: read
+
+jobs:
+  pulld:
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check Pulld repository variables
+        env:
+          RELAY: ${{ vars.PULLD_RELAY_URL }}
+          PUBLIC_KEY: ${{ vars.PULLD_PUBLIC_KEY }}
+        run: |
+          if [[ ! "$RELAY" =~ [^[:space:]] || ! "$PUBLIC_KEY" =~ [^[:space:]] ]]; then
+            echo "::error::Set PULLD_RELAY_URL and PULLD_PUBLIC_KEY with pulld onboard --review-only."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: harlan-zw/pulld@v0
+        with:
+          trust-tier: untrusted
+          allowed-outputs: post_review
+          relay-url: ${{ vars.PULLD_RELAY_URL }}
+          encryption-public-key: ${{ vars.PULLD_PUBLIC_KEY }}
+          license-key: ${{ secrets.PULLD_LICENSE_KEY }}
