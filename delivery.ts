@@ -12,5 +12,5 @@ export function deliveryFee({ grams }: Parcel): number {
  * What the customer gets back for a late parcel, in whole cents.
  */
 export function refund(parcel: Parcel, daysLate: number): number {
-  return deliveryFee(parcel) / 3 * daysLate
+  return Math.floor(deliveryFee(parcel) / 3 * daysLate)
 }
