@@ -44,7 +44,7 @@ jobs:
       - name: Review the diff as Pulld Review
         uses: harlan-zw/pulld@9902da38dd3384835cc8def95faab3536e8035e6 # next v0
         with:
-          relay-url: https://pulld-relay.harlanzw.workers.dev
+          relay-url: ${{ vars.PULLD_RELAY_URL }}
           trust-tier: untrusted
           allowed-outputs: post_review
           skip-snapshot: 'true'
