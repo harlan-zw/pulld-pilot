@@ -1,0 +1,12 @@
+# Always red. It tests that a check in `optionalChecks` does not count.
+name: Preview
+
+on: pull_request
+
+permissions: {}
+
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: exit 1
