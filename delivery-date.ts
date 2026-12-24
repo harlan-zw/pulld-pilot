@@ -6,7 +6,7 @@ export function deliveryDate(orderedAt: Date, workingDays: number): Date {
   let left = workingDays
   while (left > 0) {
     date = new Date(date.getTime() + dayInMs)
-    if (date.getUTCDay() !== 0)
+    if (date.getUTCDay() !== 0 && date.getUTCDay() !== 6)
       left--
   }
   return date
