@@ -11,3 +11,5 @@ export function deliveryDate(orderedAt: Date, workingDays: number): Date {
   }
   return date
 }
+
+// The caller formats the date.
